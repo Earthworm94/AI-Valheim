@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valheim — Ultimate 4-Player Base Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0d0b08;
+    --bg2:       #13100c;
+    --bg3:       #1c1610;
+    --gold:      #c8973a;
+    --gold2:     #e8bb5e;
+    --amber:     #f0d080;
+    --ember:     #e05a18;
+    --red:       #8b2020;
+    --ice:       #7ec8d8;
+    --moss:      #4a7a3a;
+    --moss2:     #6aaa52;
+    --stone:     #8a7a6a;
+    --text:      #d8c8a8;
+    --text-dim:  #8a7a60;
+    --border:    #3a2e1e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(200,151,58,.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(126,200,216,.04) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 80% at 50% 0%, rgba(200,151,58,.12) 0%, transparent 70%);
+  }
+  .rune-row {
+    font-family: 'Cinzel', serif;
+    letter-spacing: .4em;
+    color: var(--gold);
+    opacity: .4;
+    font-size: .7rem;
+    margin-bottom: 1.2rem;
+    animation: fadeIn 2s ease forwards;
+  }
+  .hero h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 5vw, 3.6rem);
+    font-weight: 900;
+    color: var(--amber);
+    text-shadow: 0 0 40px rgba(200,151,58,.5), 0 2px 4px #000;
+    letter-spacing: .05em;
+    line-height: 1.2;
+    animation: riseIn 1.2s cubic-bezier(.22,.8,.36,1) forwards;
+  }
+  .hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--stone);
+    letter-spacing: .25em;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    animation: fadeIn 2s 0.5s ease both;
+  }
+  .divider {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 2rem auto;
+    max-width: 500px;
+    color: var(--gold);
+    opacity: .5;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,11,8,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 0;
+    flex-wrap: wrap;
+    padding: .4rem 1rem;
+  }
+  .nav a {
+    font-family: 'Cinzel', serif;
+    font-size: .7rem;
+    letter-spacing: .15em;
+    color: var(--stone);
+    text-decoration: none;
+    padding: .5rem .9rem;
+    text-transform: uppercase;
+    transition: color .2s;
+    border-bottom: 2px solid transparent;
+  }
+  .nav a:hover { color: var(--gold2); border-bottom-color: var(--gold); }
+
+  /* ── SECTIONS ── */
+  .section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .section + .section {
+    border-top: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex; align-items: center; gap: 1.2rem;
+    margin-bottom: 2.5rem;
+  }
+  .section-icon {
+    font-size: 2.4rem;
+    filter: drop-shadow(0 0 8px rgba(200,151,58,.4));
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 3vw, 1.9rem);
+    color: var(--gold2);
+    text-shadow: 0 0 20px rgba(200,151,58,.3);
+    font-weight: 700;
+  }
+  .section-header .tag {
+    font-family: 'Cinzel', serif;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    color: var(--ember);
+    text-transform: uppercase;
+    background: rgba(224,90,24,.12);
+    border: 1px solid rgba(224,90,24,.3);
+    padding: .2rem .6rem;
+    border-radius: 2px;
+    margin-left: .5rem;
+  }
+
+  /* ── BLUEPRINT GRID ── */
+  .blueprint {
+    background: rgba(126,200,216,.04);
+    border: 1px solid rgba(126,200,216,.15);
+    border-radius: 4px;
+    padding: 2rem;
+    margin: 2rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .blueprint::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(126,200,216,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(126,200,216,.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .blueprint h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--ice);
+    font-size: .9rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .floor-map {
+    font-family: 'Courier New', monospace;
+    font-size: .72rem;
+    line-height: 1.6;
+    color: rgba(126,200,216,.75);
+    white-space: pre;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  /* ── ITEM CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem 1.4rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+  .card-icon { font-size: 1.5rem; margin-bottom: .4rem; }
+  .card h4 {
+    font-family: 'Cinzel', serif;
+    font-size: .85rem;
+    color: var(--gold2);
+    letter-spacing: .08em;
+    margin-bottom: .3rem;
+  }
+  .card p {
+    font-size: .85rem;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+  .card .stat {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: .65rem;
+    color: var(--ember);
+    background: rgba(224,90,24,.1);
+    border: 1px solid rgba(224,90,24,.25);
+    padding: .15rem .4rem;
+    border-radius: 2px;
+    margin-top: .5rem;
+    letter-spacing: .1em;
+  }
+  .card .stat.green {
+    color: var(--moss2);
+    background: rgba(74,122,58,.1);
+    border-color: rgba(74,122,58,.3);
+  }
+  .card .stat.blue {
+    color: var(--ice);
+    background: rgba(126,200,216,.08);
+    border-color: rgba(126,200,216,.25);
+  }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: .9rem;
+  }
+  th {
+    font-family: 'Cinzel', serif;
+    font-size: .7rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-bottom: 1px solid var(--gold);
+    padding: .6rem .8rem;
+    text-align: left;
+    background: rgba(200,151,58,.06);
+  }
+  td {
+    padding: .55rem .8rem;
+    border-bottom: 1px solid rgba(58,46,30,.6);
+    color: var(--text);
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(200,151,58,.04); }
+  td em { color: var(--text-dim); font-size: .85rem; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-left: 3px solid var(--gold);
+    background: rgba(200,151,58,.06);
+    padding: 1rem 1.4rem;
+    margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout.red { border-color: var(--red); background: rgba(139,32,32,.08); }
+  .callout.green { border-color: var(--moss2); background: rgba(74,122,58,.08); }
+  .callout.blue { border-color: var(--ice); background: rgba(126,200,216,.06); }
+  .callout strong {
+    font-family: 'Cinzel', serif;
+    color: var(--gold2);
+    letter-spacing: .05em;
+    display: block;
+    margin-bottom: .3rem;
+  }
+  .callout.red strong { color: #d05050; }
+  .callout.green strong { color: var(--moss2); }
+  .callout.blue strong { color: var(--ice); }
+
+  /* ── COMFORT METER ── */
+  .comfort-bar-wrap {
+    background: rgba(200,151,58,.06);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .comfort-label {
+    font-family: 'Cinzel', serif;
+    font-size: .75rem;
+    color: var(--gold);
+    letter-spacing: .15em;
+    margin-bottom: .8rem;
+  }
+  .comfort-bar {
+    height: 14px;
+    background: var(--bg);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+  }
+  .comfort-fill {
+    height: 100%;
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--ember), var(--gold), var(--amber));
+    box-shadow: 0 0 12px rgba(200,151,58,.5);
+    animation: fillBar 1.5s 0.5s cubic-bezier(.22,.8,.36,1) both;
+  }
+  .comfort-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: .5rem;
+    font-family: 'Cinzel', serif;
+    font-size: .6rem;
+    color: var(--text-dim);
+    letter-spacing: .1em;
+  }
+
+  /* ── FARM GRID ── */
+  .farm-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    margin: 1.5rem 0;
+    max-width: 500px;
+  }
+  .farm-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem;
+    border: 1px solid rgba(74,122,58,.2);
+    background: rgba(74,122,58,.08);
+    transition: transform .15s;
+  }
+  .farm-cell:hover { transform: scale(1.2); z-index: 2; }
+  .farm-cell.bee { background: rgba(200,151,58,.1); border-color: rgba(200,151,58,.3); }
+  .farm-cell.path { background: rgba(138,122,106,.12); border-color: rgba(138,122,106,.25); }
+
+  /* ── PROGRESS STAGES ── */
+  .stages {
+    display: flex; flex-direction: column; gap: 0;
+    position: relative;
+    padding-left: 2.5rem;
+  }
+  .stages::before {
+    content: '';
+    position: absolute; left: .85rem; top: 1.5rem; bottom: 1.5rem;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--ember), var(--gold), var(--ice));
+  }
+  .stage {
+    position: relative;
+    padding: 1rem 0 1.5rem;
+  }
+  .stage::before {
+    content: '';
+    position: absolute; left: -1.68rem; top: 1.3rem;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px rgba(200,151,58,.6);
+  }
+  .stage h4 {
+    font-family: 'Cinzel', serif;
+    font-size: .9rem;
+    color: var(--gold2);
+    letter-spacing: .1em;
+    margin-bottom: .4rem;
+  }
+  .stage p { color: var(--text-dim); font-size: .9rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: .85rem;
+    font-style: italic;
+    position: relative; z-index: 1;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
+  @keyframes fillBar { from { width: 0 } to { width: 100% } }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    .farm-grid { grid-template-columns: repeat(6,1fr); }
+  }
+
+  ul.rune-list {
+    list-style: none;
+    padding: 0;
+    display: flex; flex-direction: column; gap: .5rem;
+    margin: 1rem 0;
+  }
+  ul.rune-list li {
+    padding-left: 1.4rem;
+    position: relative;
+    font-size: .95rem;
+    color: var(--text);
+  }
+  ul.rune-list li::before {
+    content: '✦';
+    position: absolute; left: 0;
+    color: var(--gold);
+    font-size: .65rem;
+    top: .35rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-family: 'Cinzel', serif;
+    font-size: .65rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: .25rem .6rem;
+    border-radius: 2px;
+    margin: .2rem .2rem 0 0;
+  }
+  .badge-gold { background: rgba(200,151,58,.12); border: 1px solid rgba(200,151,58,.3); color: var(--gold2); }
+  .badge-red  { background: rgba(139,32,32,.15); border: 1px solid rgba(139,32,32,.35); color: #d05050; }
+  .badge-green{ background: rgba(74,122,58,.15); border: 1px solid rgba(74,122,58,.35); color: var(--moss2); }
+  .badge-blue { background: rgba(126,200,216,.1); border: 1px solid rgba(126,200,216,.25); color: var(--ice); }
+
+  .big-stat {
+    display: flex; align-items: baseline; gap: .5rem;
+    margin: .8rem 0;
+  }
+  .big-stat .num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.8rem;
+    color: var(--amber);
+    text-shadow: 0 0 20px rgba(200,151,58,.5);
+    line-height: 1;
+  }
+  .big-stat .unit {
+    font-family: 'Cinzel', serif;
+    font-size: .8rem;
+    color: var(--gold);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="rune-row">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ</div>
+  <h1>Ultimate 4-Player<br>Viking Stronghold</h1>
+  <p class="hero-sub">Maximum Efficiency Base Blueprint &nbsp;·&nbsp; All Biomes &nbsp;·&nbsp; Full Progression</p>
+  <div class="divider">⚔</div>
+  <p style="color:var(--text-dim); font-style:italic; max-width:600px; margin:0 auto; font-size:.95rem;">
+    A fully researched compound design for four Vikings seeking maximum comfort, total crafting coverage, optimised smelting throughput, portal network supremacy, and biome-specific farming — all in a single defensible campus.
+  </p>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#overview">Overview</a>
+  <a href="#comfort">Comfort Room</a>
+  <a href="#crafting">Crafting Hall</a>
+  <a href="#smelting">Smelting Yard</a>
+  <a href="#portals">Portal Room</a>
+  <a href="#farm">Farm & Bees</a>
+  <a href="#build-order">Build Order</a>
+</nav>
+
+<!-- ══ SECTION 0: OVERVIEW ══ -->
+<section class="section reveal" id="overview">
+  <div class="section-header">
+    <span class="section-icon">🏰</span>
+    <div>
+      <h2>Campus Overview</h2>
+    </div>
+  </div>
+
+  <p>The principle guiding this design is <strong>zone density over sprawl</strong>. Every comfort item must sit within <strong>10 metres</strong> of the players. Crafting stations need roofs. Smelters need open-air venting. Portals are infinite in number. The farm is biome-locked for some crops. Keeping these four zones coherent — and the smelting yard outside — is the entire design challenge.</p>
+
+  <div class="blueprint reveal">
+    <h3>Campus Footprint (top-down schematic)</h3>
+    <div class="floor-map">
+┌─────────────────────────────────────────────────────────┐
+│  [FARM PLOTS] [BEEHIVES]         [FARM PLOTS]           │
+│                                                         │
+│   ╔═══════════╗   ╔══════════════╗   ╔═══════════╗     │
+│   ║  COMFORT  ║   ║   CRAFTING   ║   ║  PORTAL   ║     │
+│   ║  &amp; SLEEP  ║───║     HALL     ║───║   ROOM    ║     │
+│   ╚═══════════╝   ╚══════════════╝   ╚═══════════╝     │
+│         │                │                             │
+│   ╔══════╧═══════════════╧═══╗                         │
+│   ║      MAIN LONGHOUSE      ║    ← roof covered       │
+│   ╚══════════════════════════╝                         │
+│                                                         │
+│   [KILNS] [SMELTERS] [BLAST FURNACE] [WINDMILL]         │
+│   ═══════ OPEN-AIR SMELTING YARD ════════════           │
+│                                                         │
+│   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← earthen wall    │
+└─────────────────────────────────────────────────────────┘
+    </div>
+  </div>
+
+  <div class="callout blue reveal">
+    <strong>Key Design Rules</strong>
+    All comfort items must be within 10 m of the beds — use a dedicated comfort room, not a sprawling longhouse. Keep smelters outside or in a roofless enclosure so smoke vents freely. The portal room needs no roof requirement. Farm plots must be placed in valid biomes for each crop type.
+  </div>
+
+  <div class="two-col reveal">
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <h4>Recommended Base Size</h4>
+      <p>Main building: ~20×14 foundation tiles. Smelting yard: ~16×8 adjacent. Farm enclosure: ~24×24 with moat perimeter. Portal room: ~10×8 annex.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗺️</div>
+      <h4>Ideal Biome Placement</h4>
+      <p>Build your main base on the Meadows/Plains border. This lets you grow <em>all</em> crops nearby (Barley &amp; Flax require Plains). Meadows is also fine for beehives.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 1: COMFORT ROOM ══ -->
+<section class="section reveal" id="comfort">
+  <div class="section-header">
+    <span class="section-icon">🛏️</span>
+    <div>
+      <h2>The Comfort Room</h2>
+      <span class="tag">Max 17 Comfort → 24 min Rested</span>
+    </div>
+  </div>
+
+  <p>Comfort determines the duration of the <strong>Rested Effect</strong>, which gives +200% health regen and +300% stamina regen. For four players, one shared comfort room is far more efficient than four individual bedrooms — all items stack within 10 m and everyone sleeps in the same space to receive the buff simultaneously.</p>
+
+  <div class="comfort-bar-wrap reveal">
+    <div class="comfort-label">MAX COMFORT — 17 / 17 &nbsp;(+2 with seasonal Maypole/Yule Tree = 19)</div>
+    <div class="comfort-bar"><div class="comfort-fill" style="width:100%"></div></div>
+    <div class="comfort-ticks">
+      <span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>11</span><span>13</span><span>15</span><span>17</span>
+    </div>
+  </div>
+
+  <div class="big-stat reveal">
+    <span class="num">24</span>
+    <span class="unit">minutes rested &nbsp;(26 with seasonal items)</span>
+  </div>
+
+  <div class="callout red reveal">
+    <strong>Critical Rule — No Stacking of Same Category</strong>
+    Only the highest-tier item in each category counts. Two hearths = same comfort as one. Multiple banners = same as one. Get the best tier, not multiples. The only exception: Deer Rug, Wolf Rug, and Lox Rug all stack together (+3 total) because they are different items.
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold2); margin-bottom:1rem; font-size:1.1rem; letter-spacing:.08em;">Required Items for Comfort 17</h3>
+
+  <table class="reveal">
+    <thead>
+      <tr><th>Item</th><th>Comfort</th><th>Category</th><th>Unlock Biome</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>🏠 Roof + Shelter (being inside)</td><td>+2</td><td><em>Base comfort</em></td><td>Meadows</td></tr>
+      <tr><td>🔥 Hearth</td><td>+2</td><td><em>Fire (replaces campfire)</em></td><td>Swamp (Iron)</td></tr>
+      <tr><td>🛏 Dragon Bed</td><td>+2</td><td><em>Bed (best tier)</em></td><td>Mountain (Silver)</td></tr>
+      <tr><td>👑 Raven Throne</td><td>+3</td><td><em>Seating (best tier)</em></td><td>Mountain (Dragonegg)</td></tr>
+      <tr><td>🪑 Darkwood Round/Long Table</td><td>+2</td><td><em>Table (best tier)</em></td><td>Mountain</td></tr>
+      <tr><td>🛁 Hot Tub (heated)</td><td>+2</td><td><em>Hot tub</em></td><td>Plains (Tar)</td></tr>
+      <tr><td>🪵 Deer Rug</td><td>+1</td><td><em>Rug (stacks with others)</em></td><td>Meadows</td></tr>
+      <tr><td>🐺 Wolf Rug</td><td>+1</td><td><em>Rug (stacks)</em></td><td>Mountain</td></tr>
+      <tr><td>🦬 Lox Rug</td><td>+1</td><td><em>Rug (stacks)</em></td><td>Plains</td></tr>
+      <tr><td>🛡 Armor Stand</td><td>+1</td><td><em>No category — always counts</em></td><td>Black Forest</td></tr>
+      <tr><td>🏮 Lava Lantern</td><td>+1</td><td><em>No category — always counts</em></td><td>Ashlands</td></tr>
+      <tr><td>🚩 Any Banner</td><td>+1</td><td><em>Banner</em></td><td>Black Forest</td></tr>
+      <tr><td>🌺 Maypole (seasonal)</td><td>+1</td><td><em>Seasonal +1</em></td><td>Summer event</td></tr>
+      <tr><td>🎄 Yule Tree (seasonal)</td><td>+1</td><td><em>Seasonal +1</em></td><td>Yule event</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout green reveal">
+    <strong>Early-Game Interim Setup (before Mountains/Plains)</strong>
+    Campfire (+1 fire) → Bed → Deer Rug → Banner → Chair → Table → gets you to Comfort 8–9. Each boss unlock expands your options. Swap up to the Hearth and Dragon Bed as soon as possible — those two items alone add +2 each.
+  </div>
+
+  <div class="blueprint reveal">
+    <h3>Comfort Room Floor Plan (~10×8 interior)</h3>
+    <div class="floor-map">
+┌──────────────────────────────────┐
+│  [Banner]   [Lava Lantern]       │
+│                                  │
+│  [Dragon Bed] [Dragon Bed]       │  ← 4 beds for 4 players
+│  [Dragon Bed] [Dragon Bed]       │
+│                                  │
+│  [Raven      [Darkwood   [Armor  │
+│   Throne]     Table]      Stand] │
+│                                  │
+│  [Deer Rug] [Wolf Rug] [Lox Rug] │  ← all 3 stack!
+│                                  │
+│       [Hearth — centered]        │  ← smoke chimney above
+│   [Hot Tub - corner, heated]     │
+└──────────────────────────────────┘
+     All items within 10m of centre — VERIFIED
+    </div>
+  </div>
+
+  <div class="callout blue reveal">
+    <strong>Multiplayer Tip</strong>
+    All 4 players must sleep simultaneously to advance the night. Place 4 Dragon Beds in the comfort room. After sleeping, step out and wait the 20-second rest timer to fire before you leave. You get 24 minutes of +300% stamina regen — always do this before a boss fight or dungeon run.
+  </div>
+</section>
+
+<!-- ══ SECTION 2: CRAFTING HALL ══ -->
+<section class="section reveal" id="crafting">
+  <div class="section-header">
+    <span class="section-icon">⚒️</span>
+    <div>
+      <h2>The Crafting Hall</h2>
+      <span class="tag">All Stations — Full Progression</span>
+    </div>
+  </div>
+
+  <p>The crafting hall must be <strong>roofed with 70%+ cover</strong> for all stations to be usable. Workbenches require upgrades placed within 2 metres. The hall should be long enough to house all stations while keeping each station's upgrade attachments accessible. Plan for <strong>4-player simultaneous use</strong> — consider placing duplicate Workbenches and Forges.</p>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold2); margin:1.5rem 0 1rem; font-size:1rem; letter-spacing:.08em;">All Crafting Stations — Complete List</h3>
+
+  <div class="cards reveal">
+    <div class="card">
+      <div class="card-icon">🪵</div>
+      <h4>Workbench (+ 4 Upgrades)</h4>
+      <p>Core early-game station. Upgrade to Level 5 with: Chopping Block, Tanning Rack, Adze, Tool Shelf. Each upgrade adds 4m radius.</p>
+      <span class="stat">Needs Roof</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚒️</div>
+      <h4>Forge (+ 5 Upgrades)</h4>
+      <p>Mid-game metals station. Upgrades: Forge Cooler, Anvils, Smith's Anvil, Forge Bellows, Grinding Wheel.</p>
+      <span class="stat">Needs Roof</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🪨</div>
+      <h4>Stonecutter</h4>
+      <p>Required for stone building pieces and some gear. Unlock after getting first iron.</p>
+      <span class="stat green">Outdoor OK</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🍲</div>
+      <h4>Cauldron (+ upgrades)</h4>
+      <p>Advanced food recipes and mead base brewing. Must have fire underneath. Upgrade for additional recipes.</p>
+      <span class="stat">Fire Below</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧪</div>
+      <h4>Fermenter</h4>
+      <p>Ferments mead bases into potions. Takes in-game time. Place several for throughput.</p>
+      <span class="stat">Needs Roof</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎨</div>
+      <h4>Artisan Table</h4>
+      <p>Required to build Windmill, Spinning Wheel, Blast Furnace, and more. Crafted from Moder dragon tears.</p>
+      <span class="stat">Needs Roof</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌾</div>
+      <h4>Windmill</h4>
+      <p>Processes Barley into Barley Flour. Must be in open air to catch wind. Place on elevated ground.</p>
+      <span class="stat green">Needs Wind</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧵</div>
+      <h4>Spinning Wheel</h4>
+      <p>Converts Flax into Linen Thread for end-game armour. Place multiples for throughput.</p>
+      <span class="stat">Needs Roof</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">✨</div>
+      <h4>Galdr Table (+ 3 Upgrades)</h4>
+      <p>Mistlands/Ashlands magic gear station. Upgrades: Seiðr Weaver, Dvergr Extractor, Inscription Table.</p>
+      <span class="stat blue">Late Game</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌿</div>
+      <h4>Eitr Refinery</h4>
+      <p>Converts Sap and Soft Tissue into Refined Eitr for magical gear. Requires power from Dvergr structures.</p>
+      <span class="stat blue">Mistlands</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔥</div>
+      <h4>Cooking Station → Iron Cooking Station</h4>
+      <p>Basic cooked food. Iron version cooks Lox Meat. Both require fire underneath.</p>
+      <span class="stat">Fire Below</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🍞</div>
+      <h4>Stone Oven</h4>
+      <p>Required for bread and advanced baked foods. Uses Coal as fuel.</p>
+      <span class="stat">Coal Fuel</span>
+    </div>
+  </div>
+
+  <div class="blueprint reveal">
+    <h3>Crafting Hall Layout (~20×10 interior)</h3>
+    <div class="floor-map">
+┌──────────────────────────────────────────────────────┐
+│  [WORKBENCH+upgrades]     [FORGE+upgrades]           │
+│  [WORKBENCH+upgrades] ←duplicate for 4 players       │
+│                                                       │
+│  [STONECUTTER]   [ARTISAN TABLE]   [GALDR TABLE]     │
+│                                                       │
+│  [CAULDRON/fire] [STONE OVEN]  [IRON COOKING STN]   │
+│                                                       │
+│  [FERMENTER x3]  [SPINNING WHEEL x2]  [EITR REFIN.] │
+└──────────────────────────────────────────────────────┘
+    Fermenter x3 recommended — 4 player mead consumption is HIGH
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <strong>Multiplayer Efficiency Tip</strong>
+    For 4 players, build TWO Workbenches and TWO Forges side-by-side. Each player can craft simultaneously without waiting. Upgrade both to Level 5. The upgrades for one bench can also satisfy the second if placed between them (test placement carefully — the visual dotted line confirms connection).
+  </div>
+</section>
+
+<!-- ══ SECTION 3: SMELTING YARD ══ -->
+<section class="section reveal" id="smelting">
+  <div class="section-header">
+    <span class="section-icon">🔩</span>
+    <div>
+      <h2>The Smelting Yard</h2>
+      <span class="tag">Open-Air — No Roof Required</span>
+    </div>
+  </div>
+
+  <p>Smelters produce smoke and <strong>cannot function under a closed roof</strong> — the smoke backs up and halts operation. Place all smelting equipment outside or under a roofless pergola. Kilns can be stacked vertically on terrain for space efficiency. The Blast Furnace cannot be placed on wood floors — use stone or terrain directly.</p>
+
+  <div class="cards reveal">
+    <div class="card">
+      <div class="card-icon">⛏️</div>
+      <h4>Charcoal Kiln ×2</h4>
+      <p>Converts all wood types into Coal. Holds 25 wood, produces 25 coal in ~6.25 min. Build two — one kiln can barely keep two smelters fed.</p>
+      <span class="stat">20 Stone + 5 Surtling Cores</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔨</div>
+      <h4>Smelter ×2</h4>
+      <p>Processes Copper, Tin, Silver, Iron ore. Build two — 4 players go through ore fast. Ingots drop from front chute.</p>
+      <span class="stat">20 Stone + 5 Surtling Cores</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">💥</div>
+      <h4>Blast Furnace ×1</h4>
+      <p>Processes Black Metal, Flametal, Iron ore (post-Moder). Must sit on stone/terrain — cannot be placed on wood. Holds 20 coal + 10 ore.</p>
+      <span class="stat red">Moder Required</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌊</div>
+      <h4>Sap Extractor</h4>
+      <p>Attaches to Yggdrasil roots in Mistlands to extract Sap. Place in Mistlands outpost; portal sap home.</p>
+      <span class="stat blue">Mistlands</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">💧</div>
+      <h4>Wisp Fountain</h4>
+      <p>Attracts Wisps at night to provide light in the Mistlands. Place outdoors.</p>
+      <span class="stat blue">Mistlands</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">♻️</div>
+      <h4>Obliterator</h4>
+      <p>Destroys unwanted items. Compact and useful for clearing junk materials. Place near storage.</p>
+      <span class="stat green">Any Biome</span>
+    </div>
+  </div>
+
+  <div class="blueprint reveal">
+    <h3>Smelting Yard Layout (open air, ~16×10)</h3>
+    <div class="floor-map">
+     ╔══════════════════════════════════════════╗
+     ║         OPEN-AIR SMELTING YARD           ║
+     ║                                          ║
+     ║  [KILN]  [KILN]   ← elevated on terrain ║
+     ║    ↓coal   ↓coal                         ║
+     ║  [SMELT1][SMELT2] [BLAST FURNACE]        ║
+     ║                                          ║
+     ║  [WINDMILL — elevated, catches wind]     ║
+     ║                                          ║
+     ║  [WISP FOUNTAIN]  [OBLITERATOR]          ║
+     ╚══════════════════════════════════════════╝
+       ← adjacent stone wall for mob protection
+    </div>
+  </div>
+
+  <div class="callout green reveal">
+    <strong>Stacking Kilns Over Smelters</strong>
+    A popular space-saving trick: raise terrain with a Hoe, place the Charcoal Kiln on elevated ground directly above or beside the smelter. Coal drops conveniently nearby. This halves the footprint of the ore processing area. The kilns' 4×4 footprint is larger than a smelter's 3×3, so plan accordingly.
+  </div>
+
+  <table class="reveal">
+    <thead>
+      <tr><th>Ore</th><th>Station</th><th>Unlock Condition</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Copper, Tin → Bronze</td><td>Smelter + Forge</td><td>First Surtling Core (Black Forest)</td></tr>
+      <tr><td>Iron (Scrap)</td><td>Smelter</td><td>Swamp / Elder boss</td></tr>
+      <tr><td>Silver</td><td>Smelter</td><td>Mountain / Bonemass boss</td></tr>
+      <tr><td>Black Metal Scraps</td><td>Blast Furnace</td><td>Plains / Moder boss</td></tr>
+      <tr><td>Flametal Ore</td><td>Blast Furnace</td><td>Ashlands / Fader boss</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ SECTION 4: PORTAL ROOM ══ -->
+<section class="section reveal" id="portals">
+  <div class="section-header">
+    <span class="section-icon">🌀</span>
+    <div>
+      <h2>The Portal Room</h2>
+      <span class="tag">Unlimited Portals — Hub System</span>
+    </div>
+  </div>
+
+  <p>Valheim has <strong>no limit on portal count</strong>. The hub strategy — all portals in one room — beats daisy-chaining for 4-player groups because everyone can immediately teleport to any location without confusion. Place portals <em>adjacent to storage</em> so players can quickly dump materials on return.</p>
+
+  <div class="callout red reveal">
+    <strong>Portal Restriction: No Metal Ore!</strong>
+    You cannot teleport while carrying unrefined ore, ingots, or eggs. Always smelt at a remote outpost first, or use a boat. Plan your outposts with this in mind — each mining camp should have a Smelter + Kiln near a portal.
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold2); margin:1.5rem 0 1rem; font-size:1rem; letter-spacing:.08em;">Recommended Portal Network</h3>
+
+  <table class="reveal">
+    <thead>
+      <tr><th>Portal Name</th><th>Destination</th><th>Priority</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>🌿 MEADOWS</td><td>Early resource camp</td><td>Early</td></tr>
+      <tr><td>🌲 BLACKFOREST</td><td>Copper/Tin mine outpost</td><td>Early</td></tr>
+      <tr><td>💧 SWAMP</td><td>Iron crypt outpost</td><td>Mid</td></tr>
+      <tr><td>⛰️ MOUNTAIN</td><td>Silver mine outpost</td><td>Mid</td></tr>
+      <tr><td>🌾 PLAINS</td><td>Barley/Flax farm + Black metal</td><td>Mid-Late</td></tr>
+      <tr><td>🌫️ MIST</td><td>Mistlands research base</td><td>Late</td></tr>
+      <tr><td>🔥 ASHLANDS</td><td>Ashlands outpost</td><td>End-game</td></tr>
+      <tr><td>🛒 TRADER</td><td>Haldor/Hildir merchants</td><td>Any time</td></tr>
+      <tr><td>🗺️ SPAWN</td><td>World spawn (backup)</td><td>Always</td></tr>
+      <tr><td>⚓ DOCK</td><td>Your main harbour</td><td>Always</td></tr>
+      <tr><td>🏕️ SCOUT-A/B/C</td><td>Active exploration tags</td><td>Rotating</td></tr>
+    </tbody>
+  </table>
+
+  <div class="blueprint reveal">
+    <h3>Portal Room Layout (~10×8 — fits 12 portals)</h3>
+    <div class="floor-map">
+┌──────────────────────────────────┐
+│  [🌿 MEADOWS]  [🌲 BLACKFOREST] │
+│  [💧 SWAMP]    [⛰️ MOUNTAIN]    │
+│  [🌾 PLAINS]   [🌫️ MIST]       │
+│  [🔥 ASHLANDS] [🛒 TRADER]      │
+│  [🗺️ SPAWN]    [⚓ DOCK]        │
+│  [🏕️ SCOUT-A]  [🏕️ SCOUT-B]   │
+│                                  │
+│  [Chest: Portal Tag Reference]   │
+└──────────────────────────────────┘
+  Label signs above each portal!
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <strong>Pro Strategy: Keep Spare "Floating" Portals</strong>
+    Leave 2–3 portals with no matching counterpart (labelled SPARE-1, SPARE-2). When any team member needs to set up a new outpost, they rename a SPARE portal at base to match the one they place in the field. No wasted materials, no blocked permanent slots.
+  </div>
+</section>
+
+<!-- ══ SECTION 5: FARM ══ -->
+<section class="section reveal" id="farm">
+  <div class="section-header">
+    <span class="section-icon">🌾</span>
+    <div>
+      <h2>Farm &amp; Beehives</h2>
+      <span class="tag">All Crops + Honey Production</span>
+    </div>
+  </div>
+
+  <p>Farming requires a <strong>Cultivator</strong> (Bronze + Core Wood). Crops do not need water or tending — plant once, harvest, replant a third as seeds. Some crops are biome-locked. Beehives must be in Meadows, Black Forest, or Plains and require open space to be "happy". Surround the farm in a raised earthen wall or moat — raids and Fulings WILL destroy crops.</p>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold2); margin:1.5rem 0 1rem; font-size:1rem; letter-spacing:.08em;">All Crops — Complete Reference</h3>
+
+  <table class="reveal">
+    <thead>
+      <tr><th>Crop</th><th>Seed Source</th><th>Biome Restriction</th><th>Yield</th><th>Key Use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>🥕 Carrot</td><td>Carrot Seeds (Black Forest)</td><td>Any except Mountain</td><td>1→3 seeds</td><td>Carrot Soup, Stew</td></tr>
+      <tr><td>🫛 Turnip</td><td>Turnip Seeds (Swamp)</td><td>Any except Mountain</td><td>1→3 seeds</td><td>Turnip Stew, Abyssal Soup</td></tr>
+      <tr><td>🧅 Onion</td><td>Onion Seeds (Mountain)</td><td>Any except Mountain</td><td>1→3 seeds</td><td>Onion Soup, advanced food</td></tr>
+      <tr><td>🌾 Barley</td><td>Barley (Plains looted)</td><td><strong>Plains ONLY</strong></td><td>1→2</td><td>Barley Flour → Bread, Lox Pie</td></tr>
+      <tr><td>🌿 Flax</td><td>Flax (Plains looted)</td><td><strong>Plains ONLY</strong></td><td>1→2</td><td>Linen Thread → Padded Armour</td></tr>
+      <tr><td>🍄 Jotun Puffs</td><td>Mistlands (wild)</td><td><strong>Mistlands ONLY</strong></td><td>—</td><td>Magical food buffs</td></tr>
+      <tr><td>🍄 Magecap</td><td>Mistlands (wild)</td><td><strong>Mistlands ONLY</strong></td><td>—</td><td>Eitr regeneration food</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout green reveal">
+    <strong>Farm Placement Strategy</strong>
+    For Barley &amp; Flax, you MUST farm in the Plains. Build a walled Plains outpost connected to your main base via portal. For Jotun Puffs &amp; Magecap, you need a Mistlands outpost farm. Your main base farm can grow Carrots, Turnips, and Onions freely in Meadows.
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold2); margin:1.5rem 0 1rem; font-size:1rem; letter-spacing:.08em;">Beehive Setup</h3>
+
+  <div class="cards reveal">
+    <div class="card">
+      <div class="card-icon">🍯</div>
+      <h4>Beehive Production Rate</h4>
+      <p>Each beehive produces 1 Honey per 20 minutes real-time. Max capacity: 4 Honey per hive. Build 8–12 hives for constant mead production for 4 players.</p>
+      <span class="stat">10 Wood + 1 Queen Bee each</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">👑</div>
+      <h4>Getting Queen Bees</h4>
+      <p>Destroy wild beehives in abandoned Meadows/Swamp buildings with a bow from safe distance. They deal poison damage. Each hive has a chance to drop a Queen Bee.</p>
+      <span class="stat red">Bow Distance Only</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">😊</div>
+      <h4>Keeping Bees Happy</h4>
+      <p>Bees must be in Meadows, Black Forest, or Plains. Give each hive open space — they won't produce if crowded. "Bees are happy" text means they're producing.</p>
+      <span class="stat green">1m clearance each</span>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold2); margin:1.5rem 0 1rem; font-size:1rem; letter-spacing:.08em;">Farm Plot Layout (24×24 enclosure)</h3>
+
+  <div class="blueprint reveal">
+    <h3>Farm Layout Schematic</h3>
+    <div class="floor-map">
+┌─── EARTHEN WALL OR MOAT (raid protection) ───────────┐
+│                                                       │
+│  [🥕🥕🥕🥕🥕🥕🥕🥕] ← Carrot rows ×8              │
+│  [🫛🫛🫛🫛🫛🫛🫛🫛] ← Turnip rows ×8              │
+│  [🧅🧅🧅🧅🧅🧅🧅🧅] ← Onion rows ×8               │
+│  ──────── path ──────── cultivated soil ────────     │
+│  [🌾🌾🌾🌾🌾🌾🌾🌾] ← Barley ×8 (Plains outpost)  │
+│  [🌿🌿🌿🌿🌿🌿🌿🌿] ← Flax ×8   (Plains outpost)  │
+│                                                       │
+│  [🐝][🐝][🐝][🐝]  ← Beehives row 1 (spaced 1m+)   │
+│  [🐝][🐝][🐝][🐝]  ← Beehives row 2                 │
+│  [🐝][🐝][🐝][🐝]  ← Beehives row 3 = 12 total      │
+│                                                       │
+│  [Gate → Main Base / Portal]                         │
+└───────────────────────────────────────────────────────┘
+    Keep boar pens external — they'll eat crops!
+    </div>
+  </div>
+
+  <div class="callout red reveal">
+    <strong>Raid Protection is Non-Negotiable</strong>
+    A greydwarf raid or troll attack WILL destroy your entire farm. Minimum protection: 2m raised earthen wall (Hoe → raise ground in a ring) or a moat dug around the perimeter. Stone walls are better but slower to build early. Workbenches inside the perimeter suppress spawns.
+  </div>
+</section>
+
+<!-- ══ SECTION 6: BUILD ORDER ══ -->
+<section class="section reveal" id="build-order">
+  <div class="section-header">
+    <span class="section-icon">📜</span>
+    <div>
+      <h2>4-Player Build Order</h2>
+      <span class="tag">Progression Roadmap</span>
+    </div>
+  </div>
+
+  <div class="stages reveal">
+    <div class="stage">
+      <h4>Phase 1 — Meadows Foothold</h4>
+      <p>Build main longhouse shell. Place Workbench (×2), Campfire → comfort base. Set first Comfort Room with Bed, Deer Rug, Banner. Fence farm area. Plant Carrots. Destroy local beehives for Queen Bees → 4+ beehives. Place first 2 portals: SPAWN + BLACKFOREST.</p>
+    </div>
+    <div class="stage">
+      <h4>Phase 2 — Black Forest / Bronze Age</h4>
+      <p>Get Surtling Cores → Smelter + Kiln outside. Forge inside. Begin smelting Bronze. Upgrade Workbench to Level 5. Start Crafting Hall. Add Stonecutter. Plant more Carrots + start Turnips. Add portal: BLACKFOREST MINE.</p>
+    </div>
+    <div class="stage">
+      <h4>Phase 3 — Swamp / Iron Age</h4>
+      <p>Add Iron Cooking Station. 2nd Smelter. Upgrade Forge. Add Fermenter ×3 for mead. Add portal: SWAMP. Start Cauldron cooking. Begin defensive walls around full base perimeter.</p>
+    </div>
+    <div class="stage">
+      <h4>Phase 4 — Mountain / Silver</h4>
+      <p>Craft Dragon Beds — upgrade all 4 beds. Add Darkwood Table, Raven Throne. Comfort jumps from ~9 to 15+. Add Wolf Rug. Add portal: MOUNTAIN MINE.</p>
+    </div>
+    <div class="stage">
+      <h4>Phase 5 — Plains</h4>
+      <p>Build Plains outpost: walled farm for Barley + Flax, Windmill, Spinning Wheel, Blast Furnace. Add Hot Tub to Comfort Room → reaches Comfort 17. Add Lox Rug. Add portals: PLAINS FARM + PLAINS MINE.</p>
+    </div>
+    <div class="stage">
+      <h4>Phase 6 — Mistlands &amp; Beyond</h4>
+      <p>Add Galdr Table + upgrades to Crafting Hall. Eitr Refinery. Mistlands farm outpost (Jotun Puffs, Magecap). Sap Extractor network. Lava Lantern in Comfort Room for final +1. Ashlands Blast Furnace for Flametal.</p>
+    </div>
+  </div>
+
+  <div class="callout green reveal">
+    <strong>4-Player Division of Labour</strong>
+    Assign roles when exploring: one player manages smelter feeding, one manages farm harvesting/replanting, one manages portal naming/coordination, one scouts ahead. When all four players are online, do boss prep together — rest in the comfort room first, coordinate food buffs, then go.
+  </div>
+
+  <div class="two-col reveal">
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h4>Defence Priority Order</h4>
+      <ul class="rune-list" style="margin-top:.5rem;">
+        <li>Earthen moat around farm (first)</li>
+        <li>Workbenches on perimeter (prevents spawns)</li>
+        <li>Stone walls replacing wood walls</li>
+        <li>Ballistas covering smelting yard</li>
+        <li>Ward at base entrance</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <h4>Storage Layout Tip</h4>
+      <ul class="rune-list" style="margin-top:.5rem;">
+        <li>Place chests directly beside each crafting station</li>
+        <li>Label chests with item signs above</li>
+        <li>Keep ore chests outside near smelters</li>
+        <li>Ingot chests inside between forge &amp; workbench</li>
+        <li>Dedicated potion chest near fermenter</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="divider" style="max-width:300px;">⚔</div>
+  <p><em>"The ravens watch over those who build wisely."</em></p>
+  <p style="margin-top:.5rem; font-size:.75rem; letter-spacing:.1em; font-style:normal; font-family:'Cinzel',serif; color:var(--text-dim);">VALHEIM ULTIMATE 4-PLAYER BASE BLUEPRINT — ALL BIOMES — FULL PROGRESSION</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
